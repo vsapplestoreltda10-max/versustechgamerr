@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versus Tech Gamer | Premium Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ae52ff; --dark: #050505; --card: #111; --glass: rgba(255, 255, 255, 0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--dark); color: white; overflow-x: hidden; }
+
+        /* Loading Screen */
+        #loading { position: fixed; width: 100%; height: 100vh; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 0.8s; }
+        .loader-logo { width: 120px; filter: drop-shadow(0 0 15px var(--primary)); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.5; } }
+
+        /* Topo Animado */
+        .top-bar { background: var(--primary); color: white; text-align: center; padding: 8px; font-size: 13px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+        .top-bar-track { display: inline-block; animation: scrollText 20s linear infinite; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        header { padding: 15px 30px; display: flex; justify-content: center; background: rgba(0,0,0,0.8); backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass); position: sticky; top: 0; z-index: 100; }
+        .logo-img { height: 50px; }
+
+        .hero { padding: 80px 20px; text-align: center; background: radial-gradient(circle at top, #301050 0%, #050505 70%); }
+        .hero h1 { font-size: 45px; font-weight: 800; margin-bottom: 15px; }
+        .hero p { opacity: 0.7; font-size: 18px; max-width: 600px; margin: auto; }
+
+        .section-title { padding: 40px 30px 10px; font-size: 28px; border-left: 5px solid var(--primary); margin-left: 30px; }
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 40px; }
+        
+        .card { background: var(--card); border: 1px solid var(--glass); border-radius: 25px; padding: 25px; text-align: center; transition: 0.4s; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 40px rgba(174, 82, 255, 0.2); }
+        .card img { width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px; }
+        .card h3 { font-size: 20px; margin-bottom: 10px; }
+        .card .btn-view { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; }
+
+        /* Feedbacks Estilizados */
+        .feedbacks { padding: 80px 40px; background: #080808; }
+        .fb-container { display: flex; gap: 25px; overflow-x: auto; padding: 20px 0; scrollbar-width: none; }
+        .fb-container::-webkit-scrollbar { display: none; }
+        
+        .fb-card { min-width: 320px; background: #151515; padding: 30px; border-radius: 25px; border: 1px solid var(--glass); position: relative; transition: 0.3s; }
+        .fb-card:hover { border-color: var(--primary); transform: scale(1.02); }
+        .fb-card .stars { color: #ffcc00; font-size: 20px; margin-bottom: 15px; }
+        .fb-card p { font-style: italic; opacity: 0.9; margin-bottom: 20px; line-height: 1.6; }
+        .fb-card .user { display: flex; align-items: center; gap: 15px; }
+        .fb-card .user-info b { color: var(--primary); display: block; }
+        .fb-card .user-info span { font-size: 12px; opacity: 0.5; }
+
+        /* Modal / Página do Produto */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; overflow-y: auto; }
+        .modal-content { max-width: 1000px; margin: 40px auto; padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; position: relative; }
+        .modal-img-box { background: #111; border-radius: 30px; padding: 40px; display: flex; align-items: center; justify-content: center; }
+        .modal-img-box img { width: 100%; max-height: 450px; object-fit: contain; }
+        
+        .close-modal { position: absolute; top: 10px; right: 20px; font-size: 40px; cursor: pointer; color: var(--primary); z-index: 10; }
+        .spec-item { margin-bottom: 15px; background: var(--glass); padding: 15px; border-radius: 12px; }
+        
+        .simulador-box { background: #1a1a1a; padding: 25px; border-radius: 20px; margin-top: 20px; border: 1px solid #333; }
+        .simulador-box input { width: 100%; padding: 12px; margin-top: 10px; background: #222; border: 1px solid #444; color: white; border-radius: 10px; }
+        .res-simulacao { margin-top: 15px; font-size: 22px; font-weight: 800; color: var(--primary); text-align: center; }
+
+        .btn-whats { display: block; text-align: center; background: #25D366; color: white; padding: 18px; border-radius: 15px; text-decoration: none; font-weight: 800; margin-top: 20px; }
+
+        footer { padding: 50px; text-align: center; border-top: 1px solid #111; }
+
+        @media (max-width: 768px) {
+            .modal-content { grid-template-columns: 1fr; margin: 0; padding: 20px; }
+            .hero h1 { font-size: 32px; }
+            .fb-card { min-width: 280px; }
+        }
+    </style>
+</head>
+<body onload="hideLoader()">
+
+    <div id="loading">
+        <img src="https://i.postimg.cc/65fDCpXM/Chat-GPT-Image-7-de-mai-de-2026-15-27-41.png" class="loader-logo">
+        <p style="margin-top:20px; letter-spacing: 3px; font-weight: 800;">VERSUS TECH GAMER</p>
+    </div>
+
+    <div class="top-bar">
+        <div class="top-bar-track">
+            ⚡ SEM CARTÃO DE CRÉDITO • PARCELAMENTO NO BOLETO • iPHONE 17 DISPONÍVEL • PLAYSTATION 5 E XBOX SERIES X • ENTREGA SEGURA • VERSUS TECH GAMER ⚡
+        </div>
+    </div>
+
+    <header>
+        <img src="https://i.postimg.cc/65fDCpXM/Chat-GPT-Image-7-de-mai-de-2026-15-27-41.png" class="logo-img">
+    </header>
+
+    <section class="hero">
+        <h1>Experiência Gamer Premium</h1>
+        <p>Especialistas em realizar seu sonho sem depender de limite de cartão de crédito.</p>
+    </section>
+
+    <h2 class="section-title">Nossos Dispositivos</h2>
+    <section class="products" id="product-grid"></section>
+
+    <section class="feedbacks">
+        <h2 style="text-align: center; margin-bottom: 40px; font-size: 32px;">O que nossos clientes dizem</h2>
+        <div class="fb-container">
+            <div class="fb-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>“Produto chegou certinho, atendimento excelente. O parcelamento no boleto me ajudou muito a realizar o sonho do iPhone novo.”</p>
+                <div class="user">
+                    <div class="user-info"><b>Lucas Silva</b><span>Compra em Maio/2026</span></div>
+                </div>
+            </div>
+            <div class="fb-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>“Processo rápido e seguro. No começo fiquei com dúvida mas o suporte da Versus foi nota 10. PS5 entregue com sucesso!”</p>
+                <div class="user">
+                    <div class="user-info"><b>Marcos Oliveira</b><span>Compra em Abril/2026</span></div>
+                </div>
+            </div>
+            <div class="fb-card">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>“Melhor loja! Atendimento humanizado e cumprem o que prometem nas parcelas do boleto. Recomendo pra todo mundo.”</p>
+                <div class="user">
+                    <div class="user-info"><b>Ana Beatriz</b><span>Compra em Março/2026</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="modal-img-box">
+                <img id="m-img" src="">
+            </div>
+            <div class="m-details">
+                <h2 id="m-title" style="font-size: 35px; color: var(--primary);"></h2>
+                <p id="m-cap" style="opacity:0.7; margin-bottom: 20px;"></p>
+                
+                <div class="spec-item">
+                    <strong>Descrição:</strong> <span id="m-desc"></span>
+                </div>
+                <div class="spec-item">
+                    <strong>Cor:</strong> Consultar disponibilidade com o consultor em estoque.
+                </div>
+
+                <div class="simulador-box">
+                    <h4>Simulador Inteligente</h4>
+                    <input type="number" id="sim-entrada" placeholder="Valor de entrada (R$)">
+                    <input type="number" id="sim-parcelas" placeholder="Qtd de parcelas">
+                    <div class="res-simulacao" id="m-res">R$ 0,00</div>
+                </div>
+
+                <a href="#" id="m-whats" class="btn-whats">Confirmar Pedido</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <img src="https://i.postimg.cc/65fDCpXM/Chat-GPT-Image-7-de-mai-de-2026-15-27-41.png" style="height: 40px; opacity: 0.5;"><br><br>
+        @versustechgamer
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, nome: "iPhone 14", valor: 3610, entrada: 250, cap: "128GB", desc: "Chip A15 Bionic e sistema de câmera dupla.", img: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-finish-select-202209-6-1inch-blue?wid=2560&hei=1440&fmt=p-jpg&qlt=80&.v=1661026582322", tipo: "iphone" },
+            { id: 2, nome: "iPhone 15 Pro Max", valor: 7220, entrada: 500, cap: "256GB", desc: "Estrutura em Titânio e Chip A17 Pro.", img: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-7inch-naturaltitanium?wid=5000&hei=5000&fmt=jpeg&qlt=95&.v=1692845702708", tipo: "iphone" },
+            { id: 3, nome: "iPhone 16 Pro Max", valor: 9800, entrada: 1000, cap: "256GB", desc: "Chip A18 Pro e Botão de Controle de Câmera.", img: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-naturaltitanium?wid=5000&hei=5000&fmt=jpeg&qlt=95&.v=1724902621051", tipo: "iphone" },
+            { id: 4, nome: "iPhone 17 Pro Max", valor: 12790, entrada: 1350, cap: "512GB", desc: "A maior performance disponível na Apple.", img: "https://img.freepik.com/premium-photo/smartphones-with-abstract-screens-black-background_250469-11910.jpg", tipo: "iphone" },
+            { id: 5, nome: "PlayStation 5 Slim 1TB", valor: 3480, entrada: 300, cap: "1TB SSD", desc: "Consola de última geração com suporte 4K.", img: "https://gmedia.playstation.com/is/image/SIEPDC/ps5-slim-disc-console-featured-hardware-image-block-01-en-24nov23?$facebook$", tipo: "console" },
+            { id: 6, nome: "Xbox Series X", valor: 3480, entrada: 300, cap: "1TB SSD", desc: "Potência pura com Quick Resume e 4K nativo.", img: "https://assets.xboxservices.com/assets/fb/d2/fbd2a5c1-bc47-4f04-88e1-946156d5ad95.png?n=XSX_Page-Hero-0_768x792.png", tipo: "console" }
+        ];
+
+        let currentP = null;
+
+        function hideLoader() {
+            setTimeout(() => { document.getElementById('loading').style.opacity = '0'; 
+            setTimeout(() => { document.getElementById('loading').style.display = 'none'; }, 800); }, 1500);
+        }
+
+        const grid = document.getElementById('product-grid');
+        products.forEach(p => {
+            grid.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}">
+                    <h3>${p.nome}</h3>
+                    <p style="color:var(--primary); font-weight:800; margin-bottom:15px;">Boleto Disponível</p>
+                    <button class="btn-view" onclick="openModal(${p.id})">Ver Especificações</button>
+                </div>
+            `;
+        });
+
+        function openModal(id) {
+            currentP = products.find(x => x.id === id);
+            document.getElementById('m-title').innerText = currentP.nome;
+            document.getElementById('m-img').src = currentP.img;
+            document.getElementById('m-cap').innerText = "Capacidade: " + currentP.cap;
+            document.getElementById('m-desc').innerText = currentP.desc;
+            document.getElementById('sim-entrada').value = currentP.entrada;
+            document.getElementById('sim-parcelas').value = currentP.tipo === "console" ? 12 : 16;
+            updateSim();
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        function updateSim() {
+            const ent = Number(document.getElementById('sim-entrada').value);
+            const parc = Number(document.getElementById('sim-parcelas').value);
+            const res = document.getElementById('m-res');
+            const btn = document.getElementById('m-whats');
+
+            let valorP;
+            let msgExtra = "";
+
+            if(currentP.tipo === "console") {
+                valorP = 265.00;
+                if(parc > 12) { res.innerText = "Máximo 12x"; btn.style.display="none"; return; }
+            } else {
+                let rest = currentP.valor - ent;
+                valorP = rest / parc;
+                if(parc > 16) { valorP += 12.49; msgExtra = " (Simulação Inteligente)"; }
+            }
+
+            btn.style.display = "block";
+            const finalP = `${parc}x de R$ ${valorP.toFixed(2)}`;
+            res.innerText = finalP;
+
+            const tel = "55119444967694";
+            const texto = `Confirmo o interesse no ${currentP.nome}, capacidade ${currentP.cap}, cor a consultar disponibilidade. Plano: entrada de R$ ${ent} e ${finalP}${msgExtra}.`;
+            btn.href = `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+        }
+
+        document.getElementById('sim-entrada').oninput = updateSim;
+        document.getElementById('sim-parcelas').oninput = updateSim;
+
+        function closeModal() { document.getElementById('productModal').style.display = 'none'; }
+    </script>
+</body>
+</html>
